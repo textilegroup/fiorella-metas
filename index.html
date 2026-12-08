@@ -253,6 +253,7 @@
   .mt-mtab .mt-pg .mt-rot{font-size:.54rem;padding-left:6px!important}
   .mt-mtab .mt-totrow td{background:var(--fi-surface-alt);font-weight:750}
   .mt-mtab .mt-addrow td{background:transparent;padding:4px 10px!important}
+  .mt-todos{float:right;display:inline-flex;align-items:center;gap:5px}
   .mt-add{width:auto!important;max-width:280px;min-height:26px!important;padding:2px 8px;font-size:.72rem;margin-right:10px}
   .mt-dtab td{vertical-align:middle}.mt-dtab .mt-cel{min-width:92px}
   .mt-mlab{display:block;font-size:.58rem;color:var(--fi-muted);font-weight:700;margin-bottom:1px}
@@ -438,7 +439,7 @@
 
 /* VERSÃO DO DOCUMENTO (HTML): aumentar em 1 a cada atualização entregue (formato V.001).
    Aparece no topo, ao lado do logo, e no rodapé dos PDFs. */
-const DOC_VERSAO = 'V.039', DOC_DATA = '07/10/2026';
+const DOC_VERSAO = 'V.040', DOC_DATA = '08/12/2026';
 console.info('[Metas Fiorella] documento ' + DOC_VERSAO + ' · ' + DOC_DATA);
 
 /* ============================ IDIOMA ============================ */
@@ -733,7 +734,7 @@ const EN = {
   'O mês final não pode ser antes do inicial.':'The end month cannot be before the start month.','Aplicar prêmio-base':'Apply base prize','Aplicar':'Apply',
   'Aplicar {v} como prêmio-base mensal de todos os participantes nos meses abertos do período?':'Apply {v} as the monthly base prize for all participants in the open months of the period?',
   'Fora do período da meta especial':'Outside the special target period','Preenche os meses abertos de todos com o prêmio-base do módulo; depois é só salvar.':'Fills everyone’s open months with the module base prize; then just save.',
-  'Aplicar padrão {v}':'Apply default {v}','Premiação':'Incentive','Prêm. aplicável':'Applicable bonus','Visualizar':'View','todos':'all','nenhum':'none','Abrir em nova aba':'Open in new tab','Visualizar (todos)':'View (all)','Editar parâmetros':'Edit parameters','Metas e lançamentos':'Targets & actuals','{n}º tri':'Q{n}','rec.':'rec.','Fora do período da meta':'Outside the target period','Feche antes o mês nas metas da equipe':'Close the month in the team targets first','Vendas':'Sales','Alcance':'Achievement','Tabela de %':'% table','Provisório: meta e vendas da supervisão podem ser digitadas. Campo vazio = soma da equipe (em cinza).':'Temporary: supervision target and sales can be typed. Empty field = team total (in grey).','fora da distribuição':'outside the allocation','Prêmio-base padrão {v}/mês':'Default base prize {v}/month',
+  'Aplicar padrão {v}':'Apply default {v}','Premiação':'Incentive','Prêm. aplicável':'Applicable bonus','Visualizar':'View','Abrir todas':'Open all','Fechar todas':'Close all','Abrir todas — {m}':'Open all — {m}','Fechar todas — {m}':'Close all — {m}','Nenhum mês com vendas lançadas para fechar.':'No month with sales to close.','{n} mês(es) fechado(s)':'{n} month(s) closed','{n} mês(es) reaberto(s)':'{n} month(s) reopened','Apaga os fechamentos congelados de {n} mês(es) desta meta e libera os lançamentos para correção.':'Deletes the frozen closings of {n} month(s) of this target and unlocks entries for correction.','Fecha {p}/{a} ({n} mês(es)) — total a pagar {v}. Os lançamentos desses meses ficam travados.':'Closes {p}/{a} ({n} month(s)) — total payable {v}. Entries for these months are locked.','todos':'all','nenhum':'none','Abrir em nova aba':'Open in new tab','Visualizar (todos)':'View (all)','Editar parâmetros':'Edit parameters','Metas e lançamentos':'Targets & actuals','{n}º tri':'Q{n}','rec.':'rec.','Fora do período da meta':'Outside the target period','Feche antes o mês nas metas da equipe':'Close the month in the team targets first','Vendas':'Sales','Alcance':'Achievement','Tabela de %':'% table','Provisório: meta e vendas da supervisão podem ser digitadas. Campo vazio = soma da equipe (em cinza).':'Temporary: supervision target and sales can be typed. Empty field = team total (in grey).','fora da distribuição':'outside the allocation','Prêmio-base padrão {v}/mês':'Default base prize {v}/month',
   'Tabela antiga de comissão: a comissão agora é definida dentro da Meta especial, em Módulos de metas. Pode excluir esta tabela se não estiver em uso.':'Old commission table: commission is now set inside the Special target, in Target modules. You may delete this table if it is not in use.',
   'Cada faixa define o % mínimo de atingimento e quanto do prêmio-base é pago. Comissão sobre vendas é definida na Meta especial, em Módulos de metas.':'Each tier sets the minimum achievement % and how much of the base prize is paid. Commission on sales is set in the Special target, in Target modules.',
   'Relatórios':'Reports','PDFs e planilhas deste mês: ADM › Relatórios.':'PDFs and spreadsheets for this month: ADM › Reports.','Fechar {m}':'Close {m}','{m} fechado':'{m} closed',
@@ -1924,6 +1925,44 @@ function pintarMeta(mid) {
     Object.keys(cs).forEach(k => { const el = $(`[data-c="${mid}|${x.vendedor_id}|${k}"]`); if (!el) return;
       el.innerHTML = cs[k].h; el.classList.remove('mt-al0', 'mt-al1', 'mt-al2', 'mt-al3'); if (cs[k].c) el.classList.add(cs[k].c); }); });
 }
+/* abrir / fechar todos os meses de uma meta de uma vez */
+function mesesParaFechar(m) {
+  const vinc = vincDe(m.id), uf = Math.max(ultimoFechado(m.id), perMod(m)[0] - 1);
+  let ultDado = 0;
+  vinc.forEach(x => realPart(m, x).forEach((v, i) => { if (v != null && noPer(m, i + 1) && i + 1 > ultDado) ultDado = i + 1; }));
+  const out = [];
+  if (!vinc.length) return out;
+  for (let mes = uf + 1; mes <= ultDado; mes++) {
+    if (!noPer(m, mes)) break;
+    const baseOk = !ehSup(m) || SUP_MANUAL || basesDe(m).every(b => fechadosDe(b.id).has(mes));
+    if (!baseOk) break;
+    out.push(mes);
+  }
+  return out;
+}
+async function fecharTodos(m) {
+  try {
+    await carregar();
+    const meses = mesesParaFechar(m); if (!meses.length) { rota(); return; }
+    const linhas = meses.flatMap(mes => calcLinhasDe(m, mes).map(l => ({ mes, l })));
+    const total = sum(linhas.map(z => z.l.d.total)), rot = meses.length > 1 ? MESL(meses[0] - 1) + ' a ' + MESL(meses[meses.length - 1] - 1) : MESL(meses[0] - 1);
+    if (!await confirmar({ title: t('Fechar todas — {m}', { m: m.nome }), message: t('Fecha {p}/{a} ({n} mês(es)) — total a pagar {v}. Os lançamentos desses meses ficam travados.', { p: rot, a: m.ano, n: meses.length, v: brl(total) }), confirmText: t('Fechar todas') })) { rota(); return; }
+    const quem = S.nome || S.email;
+    await q(S.sb.from('met_fechamentos').insert(linhas.map(({ mes, l }) => ({ modulo_id: m.id, mes, vendedor_id: l.x.vendedor_id, dados: l.d, fechado_por: quem }))));
+    await recarregar(t('{n} mês(es) fechado(s)', { n: meses.length }));
+  } catch (e) { notify(erroMsg(e), 'danger'); }
+}
+async function abrirTodos(m) {
+  const n = fechadosDe(m.id).size; if (!n) return;
+  if (!await confirmar({ title: t('Abrir todas — {m}', { m: m.nome }), message: t('Apaga os fechamentos congelados de {n} mês(es) desta meta e libera os lançamentos para correção.', { n }), confirmText: t('Abrir todas'), danger: true })) return;
+  try { await q(S.sb.from('met_fechamentos').delete().eq('modulo_id', m.id)); await recarregar(t('{n} mês(es) reaberto(s)', { n })); }
+  catch (e) { notify(erroMsg(e), 'danger'); }
+}
+function botTodos(m) {
+  if (fechadosDe(m.id).size) return `<button type="button" class="fi-btn mt-btn-sm mt-todos" data-abrirtodos="${m.id}">${ICO_ABER} ${t('Abrir todas')}</button>`;
+  const ms = mesesParaFechar(m);
+  return `<button type="button" class="fi-btn mt-btn-sm mt-todos" data-fechartodos="${m.id}" ${ms.length ? '' : `disabled title="${esc(t('Nenhum mês com vendas lançadas para fechar.'))}"`}>${ICO_FECH} ${t('Fechar todas')}</button>`;
+}
 function botFech(m, mes, vinc) {
   const fech = fechadosDe(m.id), uf = Math.max(ultimoFechado(m.id), perMod(m)[0] - 1);
   if (fech.has(mes)) {
@@ -1972,7 +2011,7 @@ function aModulos() {
       <div class="fi-table-wrap mt-meta__grid"><table class="fi-table mt-mtab"><thead><tr><th></th>${head}</tr></thead>
         ${vinc.map(pessoa).join('')}
         <tbody><tr class="mt-addrow"><td colspan="18"><select class="fi-select mt-add" data-add="${m.id}" ${cand.length ? '' : 'disabled'}><option value="">+ ${cand.length ? t('Adicionar pessoa…') : t('Todos já estão nesta meta')}</option>${cand.map(v => `<option value="${v.id}">${esc(v.nome)}${v.funcao !== 'vendedor' ? ' (' + funcaoNome(v) + ')' : ''}</option>`).join('')}</select>
-          ${sup ? `<span class="mt-small mt-muted">${SUP_MANUAL ? '' : t('Provisório: meta e vendas da supervisão podem ser digitadas. Campo vazio = soma da equipe (em cinza).')}</span>` : ''}</td></tr>
+          ${sup ? `<span class="mt-small mt-muted">${SUP_MANUAL ? '' : t('Provisório: meta e vendas da supervisão podem ser digitadas. Campo vazio = soma da equipe (em cinza).')}</span>` : ''}${botTodos(m)}</td></tr>
         <tr class="mt-fechrow"><td class="mt-rot">${t('Fechamento')}</td>${COLS_MT.map(k => typeof k !== 'number' ? '<td class="mt-tcol"></td>' : `<td class="mt-c">${botFech(m, k, vinc)}</td>`).join('')}</tr></tbody></table></div>
     </section>`;
   };
@@ -2027,6 +2066,8 @@ function aModulos() {
   }));
   $$('#mt-metas [data-fech]').forEach(b => b.onclick = () => { const [mid, mes] = b.dataset.fech.split('|'); fecharMes(byId(S.modulos, mid), Number(mes)); });
   $$('#mt-metas [data-reab]').forEach(b => b.onclick = () => { const [mid, mes] = b.dataset.reab.split('|'); reabrirMes(byId(S.modulos, mid), Number(mes)); });
+  $$('#mt-metas [data-abrirtodos]').forEach(b => b.onclick = () => abrirTodos(byId(S.modulos, b.dataset.abrirtodos)));
+  $$('#mt-metas [data-fechartodos]').forEach(b => b.onclick = () => fecharTodos(byId(S.modulos, b.dataset.fechartodos)));
   $$('#mt-metas .mt-cel').forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const all = $$('#mt-metas .mt-cel:not(:disabled)'); const n = all[all.indexOf(inp) + 1]; if (n) n.focus(); } }));
   if (S.modEdit === 'novo' && !$('#modal-root .mt-modal')) formModulo(null);
 }
