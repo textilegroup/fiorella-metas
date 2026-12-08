@@ -439,7 +439,7 @@
 
 /* VERSÃO DO DOCUMENTO (HTML): aumentar em 1 a cada atualização entregue (formato V.001).
    Aparece no topo, ao lado do logo, e no rodapé dos PDFs. */
-const DOC_VERSAO = 'V.040', DOC_DATA = '08/12/2026';
+const DOC_VERSAO = 'V.041', DOC_DATA = '08/12/2026';
 console.info('[Metas Fiorella] documento ' + DOC_VERSAO + ' · ' + DOC_DATA);
 
 /* ============================ IDIOMA ============================ */
@@ -734,7 +734,7 @@ const EN = {
   'O mês final não pode ser antes do inicial.':'The end month cannot be before the start month.','Aplicar prêmio-base':'Apply base prize','Aplicar':'Apply',
   'Aplicar {v} como prêmio-base mensal de todos os participantes nos meses abertos do período?':'Apply {v} as the monthly base prize for all participants in the open months of the period?',
   'Fora do período da meta especial':'Outside the special target period','Preenche os meses abertos de todos com o prêmio-base do módulo; depois é só salvar.':'Fills everyone’s open months with the module base prize; then just save.',
-  'Aplicar padrão {v}':'Apply default {v}','Premiação':'Incentive','Prêm. aplicável':'Applicable bonus','Visualizar':'View','Abrir todas':'Open all','Fechar todas':'Close all','Abrir todas — {m}':'Open all — {m}','Fechar todas — {m}':'Close all — {m}','Nenhum mês com vendas lançadas para fechar.':'No month with sales to close.','{n} mês(es) fechado(s)':'{n} month(s) closed','{n} mês(es) reaberto(s)':'{n} month(s) reopened','Apaga os fechamentos congelados de {n} mês(es) desta meta e libera os lançamentos para correção.':'Deletes the frozen closings of {n} month(s) of this target and unlocks entries for correction.','Fecha {p}/{a} ({n} mês(es)) — total a pagar {v}. Os lançamentos desses meses ficam travados.':'Closes {p}/{a} ({n} month(s)) — total payable {v}. Entries for these months are locked.','todos':'all','nenhum':'none','Abrir em nova aba':'Open in new tab','Visualizar (todos)':'View (all)','Editar parâmetros':'Edit parameters','Metas e lançamentos':'Targets & actuals','{n}º tri':'Q{n}','rec.':'rec.','Fora do período da meta':'Outside the target period','Feche antes o mês nas metas da equipe':'Close the month in the team targets first','Vendas':'Sales','Alcance':'Achievement','Tabela de %':'% table','Provisório: meta e vendas da supervisão podem ser digitadas. Campo vazio = soma da equipe (em cinza).':'Temporary: supervision target and sales can be typed. Empty field = team total (in grey).','fora da distribuição':'outside the allocation','Prêmio-base padrão {v}/mês':'Default base prize {v}/month',
+  'Aplicar padrão {v}':'Apply default {v}','Premiação':'Incentive','Prêm. aplicável':'Applicable bonus','Visualizar':'View','Completo':'Full','Resumido (só o mês)':'Summary (month only)','Resumido: só o mês escolhido, sem o histórico do ano.':'Summary: only the chosen month, without the year history.','Fechamento individual resumido — {m}/{a}':'Individual closing summary — {m}/{a}','Somente o mês':'Month only','Abrir todas':'Open all','Fechar todas':'Close all','Abrir todas — {m}':'Open all — {m}','Fechar todas — {m}':'Close all — {m}','Nenhum mês com vendas lançadas para fechar.':'No month with sales to close.','{n} mês(es) fechado(s)':'{n} month(s) closed','{n} mês(es) reaberto(s)':'{n} month(s) reopened','Apaga os fechamentos congelados de {n} mês(es) desta meta e libera os lançamentos para correção.':'Deletes the frozen closings of {n} month(s) of this target and unlocks entries for correction.','Fecha {p}/{a} ({n} mês(es)) — total a pagar {v}. Os lançamentos desses meses ficam travados.':'Closes {p}/{a} ({n} month(s)) — total payable {v}. Entries for these months are locked.','todos':'all','nenhum':'none','Abrir em nova aba':'Open in new tab','Visualizar (todos)':'View (all)','Editar parâmetros':'Edit parameters','Metas e lançamentos':'Targets & actuals','{n}º tri':'Q{n}','rec.':'rec.','Fora do período da meta':'Outside the target period','Feche antes o mês nas metas da equipe':'Close the month in the team targets first','Vendas':'Sales','Alcance':'Achievement','Tabela de %':'% table','Provisório: meta e vendas da supervisão podem ser digitadas. Campo vazio = soma da equipe (em cinza).':'Temporary: supervision target and sales can be typed. Empty field = team total (in grey).','fora da distribuição':'outside the allocation','Prêmio-base padrão {v}/mês':'Default base prize {v}/month',
   'Tabela antiga de comissão: a comissão agora é definida dentro da Meta especial, em Módulos de metas. Pode excluir esta tabela se não estiver em uso.':'Old commission table: commission is now set inside the Special target, in Target modules. You may delete this table if it is not in use.',
   'Cada faixa define o % mínimo de atingimento e quanto do prêmio-base é pago. Comissão sobre vendas é definida na Meta especial, em Módulos de metas.':'Each tier sets the minimum achievement % and how much of the base prize is paid. Commission on sales is set in the Special target, in Target modules.',
   'Relatórios':'Reports','PDFs e planilhas deste mês: ADM › Relatórios.':'PDFs and spreadsheets for this month: ADM › Reports.','Fechar {m}':'Close {m}','{m} fechado':'{m} closed',
@@ -3108,7 +3108,7 @@ function regraCurta(tb) {
   if (ehComissao(tb)) return comissoesOrd(tb).map(c => (c.min > 0 ? '>= ' + brl0(c.min) + ': ' : '') + pctN(c.pct) + '% ' + t('sobre o total vendido')).join('; ');
   return faixasOrd(tb).map(f => '>=' + num(f.min, f.min % 1 ? 1 : 0) + '% -> ' + multTxt(f.mult)).join(', ') + (tb.recup_tri ? '; ' + t('recupera no trimestre') : '') + (tb.recup_anual ? '; ' + t('recupera no ano') : '');
 }
-function paginaPessoa(doc, v, ano, mes, fs) {
+function paginaPessoa(doc, v, ano, mes, fs, resumido) {
   const W = doc.internal.pageSize.getWidth(), larg = W - 24, r = resumoPessoa(v, ano, mes), ativos = r.itens.filter(o => o.l);
   let y = 33;
   doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(32, 36, 42); doc.text(pdfTxt(v.nome), 12, y);
@@ -3145,12 +3145,13 @@ function paginaPessoa(doc, v, ano, mes, fs) {
     head: [[t('Meta'), t('Tipo'), t('Meta R$'), t('Realizado'), t('Ating.'), t('Faixa'), t('Prêmio-base'), t('Prêmio'), t('Rec. tri'), t('Rec. ano'), t('Total')].map(pdfTxt)],
     body: body.map(rw => rw.map(c => typeof c === 'object' ? c : pdfTxt(c))),
     foot: [[{ content: footRow[0], colSpan: 7 }, ...footRow.slice(7)]],
-    footStyles: { fillColor: COR.alt, textColor: [32, 36, 42], fontStyle: 'bold', fontSize: fs }, columnStyles: cR,
+    footStyles: Object.assign({ fillColor: COR.alt, textColor: [32, 36, 42], fontStyle: 'bold', fontSize: fs }, resumido ? PRETO : {}), columnStyles: cR,
     didParseCell: dd => { if (dd.section === 'foot' && dd.column.index >= 7) dd.cell.styles.halign = 'right'; } });
   const exc = ativos.filter(o => o.l.d.vendas_excluidas);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(fs); doc.setTextColor(...COR.cinza);
   const notas = [].concat(exc.map(o => t('{m}: realizado bruto {b} − vendas excluídas {e}{o}', { m: o.m.nome, b: brl(o.l.d.realizado_bruto), e: brl(o.l.d.vendas_excluidas), o: o.l.d.exclusao_obs ? ' (' + o.l.d.exclusao_obs + ')' : '' })));
   notas.forEach(n => { const pts = doc.splitTextToSize(pdfTxt(n), larg); doc.text(pts, 12, y + 3); y += pts.length * fs * 0.42 + 0.4; });
+  if (!resumido) {   // resumido: só o mês, sem o histórico do ano
   // evolução no ano: total pago por meta, mês a mês
   const cs = r.itens.map(o => ({ ...o, c: calcPrevia(o.m, o.x, mes) }));
   const ev = [], tri = new Set(), rec = new Set();
@@ -3181,6 +3182,7 @@ function paginaPessoa(doc, v, ano, mes, fs) {
     didParseCell: dd => { if (dd.section === 'foot' && dd.column.index >= 1) dd.cell.styles.halign = 'right'; if (dd.section !== 'body') return;
       if (tri.has(dd.row.index)) { dd.cell.styles.fillColor = [236, 238, 241]; dd.cell.styles.fontStyle = 'bold'; }
       if (rec.has(dd.row.index)) { dd.cell.styles.fontStyle = 'italic'; dd.cell.styles.textColor = [70, 76, 84]; } } });
+  }
   // regras de cada meta
   y = pdfSecao(doc, y + 6, t('Regras de cada meta')) + 2;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(fs); doc.setTextColor(60, 66, 74);
@@ -3188,14 +3190,15 @@ function paginaPessoa(doc, v, ano, mes, fs) {
   return y;
 }
 const tipoCurto = (m, x) => ehSup(m) ? (x && x.papel === 'gerente' ? t('Supervisão 1') : t('Supervisão 2')) : ehEsp(m) ? t('Especial') : t('Vendedor');
-function pdfPessoas(pessoas, ano, mes) {
+function pdfPessoas(pessoas, ano, mes, resumido) {
   if (!pdfPronto() || !pessoas.length) return;
   const LIM = 297 - 14;
-  const fsDe = v => { for (const fs of [7.2, 6.6, 6, 5.5, 5, 4.6]) { const tmp = pdfNovo('', '', '', 'portrait'); const y = paginaPessoa(tmp, v, ano, mes, fs); if (tmp.getNumberOfPages() === 1 && y < LIM) return fs; } return 4.6; };
-  const doc = pdfNovo(t('Fechamento individual — {m}/{a}', { m: MESL(mes - 1), a: ano }), t('Todas as metas'), '', 'portrait');
-  pessoas.forEach((v, k) => { if (k) { doc.addPage('a4', 'portrait'); pdfCabecalho(doc); } paginaPessoa(doc, v, ano, mes, fsDe(v)); });
+  const fsDe = v => { for (const fs of [7.2, 6.6, 6, 5.5, 5, 4.6]) { const tmp = pdfNovo('', '', '', 'portrait'); const y = paginaPessoa(tmp, v, ano, mes, fs, resumido); if (tmp.getNumberOfPages() === 1 && y < LIM) return fs; } return 4.6; };
+  const doc = pdfNovo(t(resumido ? 'Fechamento individual resumido — {m}/{a}' : 'Fechamento individual — {m}/{a}', { m: MESL(mes - 1), a: ano }), t(resumido ? 'Somente o mês' : 'Todas as metas'), '', 'portrait');
+  pessoas.forEach((v, k) => { if (k) { doc.addPage('a4', 'portrait'); pdfCabecalho(doc); } paginaPessoa(doc, v, ano, mes, fsDe(v), resumido); });
   pdfRodapes(doc, true);
-  salvarPdf(doc, pessoas.length === 1 ? `fechamento_individual_${nomeArq(pessoas[0].nome)}_${ano}_${String(mes).padStart(2, '0')}.pdf` : `fechamentos_individuais_${ano}_${String(mes).padStart(2, '0')}.pdf`);
+  const suf = (resumido ? '_resumido' : '') + `_${ano}_${String(mes).padStart(2, '0')}.pdf`;
+  salvarPdf(doc, pessoas.length === 1 ? `fechamento_individual_${nomeArq(pessoas[0].nome)}${suf}` : `fechamentos_individuais${suf}`);
 }
 
 /* ---------- Relatório geral de pagamentos: 1 folha A4 (paisagem) ---------- */
@@ -3304,7 +3307,7 @@ function aRelatorios() {
 
   <section class="fi-card mt-mt2"><div class="fi-card__head"><div><div class="fi-card__title">${t('Fechamento individual')}${dica(t('Uma folha A4 por vendedor (ou supervisor) com todas as metas dela no mês: valores de cada meta, total a pagar, evolução no ano e regras. Usa o mês de referência escolhido acima.'))}</div>
       <div class="fi-card__note">${esc(t('Por vendedor, com todas as metas — {m}/{a}.', { m: MESL(mes - 1), a: ano }))}</div></div>
-      <div class="mt-row"><button class="fi-btn" id="r-pver">${t('Visualizar (todos)')}</button><button class="fi-btn" id="r-ptodos">${t('PDFs individuais (todos)')}</button></div></div>
+      <div class="mt-row"><div class="mt-tabs" style="margin:0" title="${esc(t('Resumido: só o mês escolhido, sem o histórico do ano.'))}"><button class="mt-tab" data-rind="completo" aria-selected="${!S.relResumo}">${t('Completo')}</button><button class="mt-tab" data-rind="resumido" aria-selected="${!!S.relResumo}">${t('Resumido (só o mês)')}</button></div><button class="fi-btn" id="r-pver">${t('Visualizar (todos)')}</button><button class="fi-btn" id="r-ptodos">${t('PDFs individuais (todos)')}</button></div></div>
     <div class="fi-table-wrap" style="border:0"><table class="fi-table" id="tb-ind"><thead><tr><th>${t('Vendedor')}</th><th>${t('Função')}</th><th>${t('Metas')}</th><th class="mt-num">${t('Total a pagar')}</th><th>${t('Situação')}</th><th></th></tr></thead><tbody>
       ${pessoasComMeta(ano).map(v => { const rp = resumoPessoa(v, ano, mes); return `<tr><td class="mt-strong">${esc(v.nome)}</td><td>${funcaoNome(v)}</td>
         <td style="white-space:normal">${rp.itens.map(o => `<span class="fi-badge" style="margin:1px">${esc(o.m.nome)}</span>`).join(' ')}</td><td class="mt-num mt-strong">${brl(rp.total)}</td>
@@ -3344,9 +3347,10 @@ function aRelatorios() {
   const linhasMod = () => vincDe(mr.id).map(x => dadosMes(mr, x, mes));
   $('#r-fpdf').onclick = () => { if (!mr) return; const ls = linhasMod(), f0 = ls.find(l => l.f); pdfFechamento(mr, mes, ls, ls.length && ls.every(l => l.fechado), mes % 3 === 0, quandoDe(f0)); };
   $('#r-fxls').onclick = () => { if (!mr) return; const ls = linhasMod(); exportarFechamento(mr, mes, ls, ls.length && ls.every(l => l.fechado), mes % 3 === 0); };
-  $('#r-ptodos').onclick = () => pdfPessoas(pessoasComMeta(ano), ano, mes);
-  $$('[data-pdfp]').forEach(b => b.onclick = () => { const v = byId(S.vendedores, b.dataset.pdfp); if (v) pdfPessoas([v], ano, mes); });
-  $$('[data-verp]').forEach(b => b.onclick = () => { const v = byId(S.vendedores, b.dataset.verp); if (v) verPdf(() => pdfPessoas([v], ano, mes)); });
+  $('#r-ptodos').onclick = () => pdfPessoas(pessoasComMeta(ano), ano, mes, !!S.relResumo);
+  $$('[data-rind]').forEach(b => b.onclick = () => { S.relResumo = b.dataset.rind === 'resumido'; rel(); });
+  $$('[data-pdfp]').forEach(b => b.onclick = () => { const v = byId(S.vendedores, b.dataset.pdfp); if (v) pdfPessoas([v], ano, mes, !!S.relResumo); });
+  $$('[data-verp]').forEach(b => b.onclick = () => { const v = byId(S.vendedores, b.dataset.verp); if (v) verPdf(() => pdfPessoas([v], ano, mes, !!S.relResumo)); });
 }
 
 /* ------------------------------ início ------------------------------ */
@@ -3469,26 +3473,4 @@ $('#ed-cancelar').addEventListener('click', () => { const tinha = S.edPend.size;
 window.addEventListener('beforeunload', e => { if (S.editando && S.edPend.size) { e.preventDefault(); e.returnValue = ''; } });
 
 $$('[data-lang]').forEach(b => b.addEventListener('click', () => trocarIdioma(b.dataset.lang)));
-aplicarIdioma();
-async function iniciar() {
-  try {
-    const app = await window.APP.pronto;
-    S.sb = app.sb; S.perm = app.permissao; S.admin = app.permissao === 'admin';
-    S.veTudo = S.admin || app.permissao === 'editar';
-    S.email = String(app.usuario.email || '').toLowerCase(); S.nome = app.usuario.nome || '';
-    await carregar();
-    aplicarIdioma(); aplicarVisibilidade(); barraEdicao();
-    window.addEventListener('hashchange', () => { $('#modal-root').innerHTML = ''; rota(); });
-    rota();
-  } catch (e) {
-    if (typeof e === 'string') return;
-    console.error(e);
-    $('#view').innerHTML = `<div class="fi-alert fi-alert--danger">${esc(t('Não foi possível carregar os dados: {e}', { e: erroMsg(e) }))}</div>`;
-  }
-}
-if (window.APP && window.APP.pronto) iniciar();
-else document.addEventListener('DOMContentLoaded', () => window.APP && window.APP.pronto ? iniciar() : ($('#view').innerHTML = `<div class="fi-alert fi-alert--danger">${t('Login da Central de Acesso não carregou.')}</div>`));
-})();
-</script>
-</body>
-</html>
+aplicarIdioma()
