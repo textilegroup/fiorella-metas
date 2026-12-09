@@ -3473,4 +3473,26 @@ $('#ed-cancelar').addEventListener('click', () => { const tinha = S.edPend.size;
 window.addEventListener('beforeunload', e => { if (S.editando && S.edPend.size) { e.preventDefault(); e.returnValue = ''; } });
 
 $$('[data-lang]').forEach(b => b.addEventListener('click', () => trocarIdioma(b.dataset.lang)));
-aplicarIdioma()
+aplicarIdioma();
+async function iniciar() {
+  try {
+    const app = await window.APP.pronto;
+    S.sb = app.sb; S.perm = app.permissao; S.admin = app.permissao === 'admin';
+    S.veTudo = S.admin || app.permissao === 'editar';
+    S.email = String(app.usuario.email || '').toLowerCase(); S.nome = app.usuario.nome || '';
+    await carregar();
+    aplicarIdioma(); aplicarVisibilidade(); barraEdicao();
+    window.addEventListener('hashchange', () => { $('#modal-root').innerHTML = ''; rota(); });
+    rota();
+  } catch (e) {
+    if (typeof e === 'string') return;
+    console.error(e);
+    $('#view').innerHTML = `<div class="fi-alert fi-alert--danger">${esc(t('Não foi possível carregar os dados: {e}', { e: erroMsg(e) }))}</div>`;
+  }
+}
+if (window.APP && window.APP.pronto) iniciar();
+else document.addEventListener('DOMContentLoaded', () => window.APP && window.APP.pronto ? iniciar() : ($('#view').innerHTML = `<div class="fi-alert fi-alert--danger">${t('Login da Central de Acesso não carregou.')}</div>`));
+})();
+</script>
+</body>
+</html>
